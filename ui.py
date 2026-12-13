@@ -33,9 +33,15 @@ div[data-testid="stAlert"] * {{ color:{FOREST}; }}
 
 h1, h2, h3, .serif {{ font-family: 'Fraunces', serif !important; color: {FOREST}; letter-spacing: -0.01em; }}
 
-/* brand under the logo */
-.brand {{ font-family:'Fraunces',serif; font-size:1.45rem; font-weight:700; color:#fff; margin:6px 0 2px 0; letter-spacing:-0.01em; }}
-section[data-testid="stSidebar"] svg {{ width:100%; height:100%; display:block; filter: drop-shadow(0 6px 10px rgba(0,0,0,.25)); }}
+
+.brandrow {{ display:flex; align-items:center; gap:11px; margin: 2px 0 6px 0; }}
+.brandicon {{ display:inline-flex; align-items:center; justify-content:center; width:38px; height:38px; flex:none; border-radius:11px; background:#ffffff14; border:1px solid #ffffff26; color:{LIME}; }}
+.brandicon svg {{ width:22px; height:22px; display:block; stroke:{LIME} !important; }}
+.brand {{ font-family:'Fraunces',serif; font-size:1.4rem; font-weight:700; color:#fff; letter-spacing:-0.01em; line-height:1.1; }}
+.brandline {{ height:2px; border-radius:2px; margin:10px 0 18px 0; background: linear-gradient(90deg, {LIME} 0%, {EMERALD} 55%, transparent 100%); }}
+/* pull the brand to the very top of the sidebar */
+section[data-testid="stSidebar"] [data-testid="stSidebarHeader"] {{ height:2.6rem; padding-bottom:0; }}
+section[data-testid="stSidebar"] [data-testid="stSidebarUserContent"] {{ padding-top:.4rem; }}
 
 /* hero */
 .hero {{ background: linear-gradient(135deg, {FOREST} 0%, {PINE} 60%, {EMERALD} 130%); border-radius: 22px; padding: 34px 38px; color: #fff; position: relative; overflow: hidden; margin-bottom: 22px; }}
@@ -126,10 +132,15 @@ div[data-testid="stElementContainer"]:has(iframe[height="0"]) {{ display:none; }
 """
 
 
-def logo_html(size: int = 56) -> str:
-    """Brand mark as inline SVG (crisp at any size, no image file needed)."""
-    svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Resume Matcher logo"> <rect width="64" height="64" rx="16" fill="#0F9D6B"/> <path d="M21 13h16l9 9v27a3 3 0 0 1-3 3H21a3 3 0 0 1-3-3V16a3 3 0 0 1 3-3z" fill="#ffffff" fill-opacity=".14" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/> <path d="M37 13v9h9" fill="none" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/> <circle cx="31" cy="35" r="7" fill="#0A6B49" stroke="#B6E04A" stroke-width="3.2"/> <path d="M36.2 40.2L42 46" stroke="#B6E04A" stroke-width="3.6" stroke-linecap="round"/> </svg>'
-    return f"<div style='width:{size}px;height:{size}px;margin-bottom:6px'>{svg}</div>"
+def brand_html() -> str:
+    """Sidebar brand: Lucide 'FileSearch' icon on the same line, before the app name."""
+    icon = (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+        'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+        '<path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/>'
+        '<path d="M14 2v5a1 1 0 0 0 1 1h5"/><circle cx="11.5" cy="14.5" r="2.5"/><path d="M13.3 16.3 15 18"/></svg>'
+    )
+    return f"<div class='brandrow'><span class='brandicon'>{icon}</span><span class='brand'>Resume Matcher</span></div>"
 
 
 def esc(x) -> str:

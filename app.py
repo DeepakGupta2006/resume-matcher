@@ -63,10 +63,9 @@ def render_tracker() -> None:
 
 # ------------------------------------------------------------------ sidebar
 with st.sidebar:
-    st.markdown(ui.logo_html(60), unsafe_allow_html=True)
-    st.markdown("<div class='brand'>Resume Matcher</div>", unsafe_allow_html=True)
+    st.markdown(ui.brand_html(), unsafe_allow_html=True)
     st.caption("Score, close the gaps, land the role.")
-    st.markdown("---")
+    st.markdown("<div class='brandline'></div>", unsafe_allow_html=True)
     st.markdown("**Progress tracker**")
     tracker = st.empty()
     st.markdown("---")
