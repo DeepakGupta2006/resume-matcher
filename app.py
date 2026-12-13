@@ -28,10 +28,10 @@ ss.setdefault("ctx", {})
 with st.sidebar:
     st.markdown("### 🌿 Resume Matcher Pro")
     st.caption("Score, close the gaps, land the role.")
-    if st.button("Load sample data", use_container_width=True):
+    if st.button("Load sample data", width="stretch"):
         ss.resume_text, ss.jd_text = SAMPLE_RESUME, SAMPLE_JD
         st.rerun()
-    if st.button("Clear everything", use_container_width=True):
+    if st.button("Clear everything", width="stretch"):
         for k in ("resume_text", "jd_text", "result", "compare"):
             ss[k] = "" if k.endswith("text") else None
         ss.history = []
@@ -82,7 +82,7 @@ with c2:
     other_company = st.text_input("Other company name", placeholder="Any company not in the list") if company_pick == "Other (type below)" else ""
     target_company = other_company if company_pick == "Other (type below)" else ("" if company_pick == "(none)" else company_pick)
 
-go = st.button("Analyze my match", type="primary", use_container_width=True)
+go = st.button("Analyze my match", type="primary", width="stretch")
 
 if go:
     if len(ss.resume_text.strip()) < 50 or len(ss.jd_text.strip()) < 50:
@@ -110,7 +110,7 @@ tabs = st.tabs(["Overview", "Skills gap", "Change plan", "Roles for you", "Compa
 with tabs[0]:
     a, b = st.columns([1, 1.2], gap="large")
     with a:
-        st.plotly_chart(ui.gauge(r.overall, r.projected), use_container_width=True, config={"displayModeBar": False})
+        st.plotly_chart(ui.gauge(r.overall, r.projected), config={"displayModeBar": False})
         if ss.compare:
             d = ss.compare["delta"]
             cls = "up" if d >= 0 else "down"
@@ -153,7 +153,7 @@ with tabs[1]:
                 jd_v.append(100 if js else 0)
                 rs_v.append(100 * sum(s in r.resume_skills for s in js) / len(js) if js else 0)
             st.markdown("<div class='card'><h4>Coverage by category</h4>", unsafe_allow_html=True)
-            st.plotly_chart(ui.radar(cats, rs_v, jd_v), use_container_width=True, config={"displayModeBar": False})
+            st.plotly_chart(ui.radar(cats, rs_v, jd_v), config={"displayModeBar": False})
             st.markdown("</div>", unsafe_allow_html=True)
         else:
             st.info("The job lists fewer than three skill categories, so a radar chart would not be meaningful.")
@@ -179,7 +179,7 @@ with tabs[2]:
 # ---- Roles
 with tabs[3]:
     st.markdown("<div class='card'><h4>Roles your resume fits best</h4><span class='small'>Based on core and bonus skills for each role, independent of the job you pasted.</span></div>", unsafe_allow_html=True)
-    st.plotly_chart(ui.hbar([x["role"] for x in r.roles], [x["fit"] for x in r.roles]), use_container_width=True, config={"displayModeBar": False})
+    st.plotly_chart(ui.hbar([x["role"] for x in r.roles], [x["fit"] for x in r.roles]), config={"displayModeBar": False})
     for x in r.roles[:3]:
         miss = x["missing_core"] + x["missing_bonus"]
         st.markdown(
@@ -207,7 +207,7 @@ with tabs[4]:
         else:
             st.markdown(f"<div class='note'>No built-in profile for <b>{ui.esc(t['company'])}</b>. The score uses the job description only. Read the company's careers page and add its stack to the job text for a sharper result.</div>", unsafe_allow_html=True)
     st.markdown("<div class='card'><h4>Companies your skills fit best</h4><span class='small'>General hiring patterns of each employer, not official requirements or a promise of an offer.</span></div>", unsafe_allow_html=True)
-    st.plotly_chart(ui.hbar([f"{x['company']}" for x in r.companies], [x["fit"] for x in r.companies]), use_container_width=True, config={"displayModeBar": False})
+    st.plotly_chart(ui.hbar([f"{x['company']}" for x in r.companies], [x["fit"] for x in r.companies]), config={"displayModeBar": False})
     top = r.companies[:3]
     cols = st.columns(len(top)) if top else []
     for col, x in zip(cols, top):

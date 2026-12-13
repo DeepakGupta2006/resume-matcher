@@ -7,7 +7,6 @@ textColor = "#12261E"
 font = "sans serif"
 
 [server]
-address = "localhost"
 headless = true
 maxUploadSize = 10
 

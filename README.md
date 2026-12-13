@@ -82,11 +82,19 @@ Then open the link GitHub prints to create a pull request, or merge into `main` 
 
 **Later changes:** `git add . && git commit -m "describe change" && git push`
 
-## Deploy free (optional)
+## Deploy free on Streamlit Community Cloud
 
-1. Push to GitHub as above.
-2. Go to <https://share.streamlit.io>, sign in with GitHub, click **New app**.
-3. Pick the repo, branch `main`, main file `app.py`, then **Deploy**.
+1. Push the project to GitHub (steps above). `app.py` and `requirements.txt` must be at the top level of the repo.
+2. Go to <https://share.streamlit.io> and sign in with GitHub.
+3. Click **Create app** > deploy from an existing repo.
+4. Fill in: Repository `YOUR-USERNAME/resume-matcher`, Branch `main`, Main file path `app.py`, and choose an App URL.
+5. Open **Advanced settings** and select Python **3.12**.
+6. Click **Deploy**. The first build takes a few minutes. Every later `git push` redeploys automatically.
+
+Free apps sleep after a few days without visitors; anyone can wake them with one click. The app keeps nothing between sessions: resumes are processed in memory only.
+
+To keep the app private to your own computer while developing, run
+`streamlit run app.py --server.address localhost` (do not put `address` in `config.toml`; it breaks cloud deploys).
 
 ## Project layout
 
