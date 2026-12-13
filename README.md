@@ -1,4 +1,6 @@
-# 🌿 Resume Matcher Pro
+<p align="center"><img src="assets/logo.svg" width="72" alt="Resume Matcher logo"></p>
+
+# Resume Matcher
 
 Upload your resume, paste a job description, and get:
 

@@ -33,6 +33,10 @@ div[data-testid="stAlert"] * {{ color:{FOREST}; }}
 
 h1, h2, h3, .serif {{ font-family: 'Fraunces', serif !important; color: {FOREST}; letter-spacing: -0.01em; }}
 
+/* brand under the logo */
+.brand {{ font-family:'Fraunces',serif; font-size:1.45rem; font-weight:700; color:#fff; margin:6px 0 2px 0; letter-spacing:-0.01em; }}
+section[data-testid="stSidebar"] svg {{ width:100%; height:100%; display:block; filter: drop-shadow(0 6px 10px rgba(0,0,0,.25)); }}
+
 /* hero */
 .hero {{ background: linear-gradient(135deg, {FOREST} 0%, {PINE} 60%, {EMERALD} 130%); border-radius: 22px; padding: 34px 38px; color: #fff; position: relative; overflow: hidden; margin-bottom: 22px; }}
 .hero:after {{ content:''; position:absolute; right:-60px; top:-60px; width:260px; height:260px; border-radius:50%; background: radial-gradient({LIME}55, transparent 70%); }}
@@ -120,6 +124,12 @@ div[data-testid="stElementContainer"]:has(iframe[height="0"]) {{ display:none; }
 }}
 </style>
 """
+
+
+def logo_html(size: int = 56) -> str:
+    """Brand mark as inline SVG (crisp at any size, no image file needed)."""
+    svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Resume Matcher logo"> <rect width="64" height="64" rx="16" fill="#0F9D6B"/> <path d="M21 13h16l9 9v27a3 3 0 0 1-3 3H21a3 3 0 0 1-3-3V16a3 3 0 0 1 3-3z" fill="#ffffff" fill-opacity=".14" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/> <path d="M37 13v9h9" fill="none" stroke="#ffffff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/> <circle cx="31" cy="35" r="7" fill="#0A6B49" stroke="#B6E04A" stroke-width="3.2"/> <path d="M36.2 40.2L42 46" stroke="#B6E04A" stroke-width="3.6" stroke-linecap="round"/> </svg>'
+    return f"<div style='width:{size}px;height:{size}px;margin-bottom:6px'>{svg}</div>"
 
 
 def esc(x) -> str:

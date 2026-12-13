@@ -1,8 +1,10 @@
-"""Resume Matcher Pro - Streamlit app (mobile friendly, keeps your text after refresh).
+"""Resume Matcher - Streamlit app (mobile friendly, keeps your text after refresh).
 
 Run:  streamlit run app.py
 """
 from __future__ import annotations
+
+from pathlib import Path
 
 import streamlit as st
 
@@ -14,7 +16,9 @@ from matcher.skills import category_of
 from sample_data import SAMPLE_JD, SAMPLE_RESUME
 from storage import browser_storage
 
-st.set_page_config(page_title="Resume Matcher Pro", page_icon="🌿", layout="wide", initial_sidebar_state="auto")
+LOGO = Path(__file__).parent / "assets" / "logo.png"
+
+st.set_page_config(page_title="Resume Matcher", page_icon=str(LOGO), layout="wide", initial_sidebar_state="auto")
 st.markdown(ui.CSS, unsafe_allow_html=True)
 
 COMPANY_OPTIONS = ["(none)"] + sorted(COMPANIES) + ["Other (type below)"]
@@ -59,7 +63,8 @@ def render_tracker() -> None:
 
 # ------------------------------------------------------------------ sidebar
 with st.sidebar:
-    st.markdown("### 🌿 Resume Matcher Pro")
+    st.markdown(ui.logo_html(60), unsafe_allow_html=True)
+    st.markdown("<div class='brand'>Resume Matcher</div>", unsafe_allow_html=True)
     st.caption("Score, close the gaps, land the role.")
     st.markdown("---")
     st.markdown("**Progress tracker**")
