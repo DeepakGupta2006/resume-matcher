@@ -2,5 +2,6 @@ __pycache__/
 *.pyc
 .venv/
 venv/
+.pytest_cache/
 .streamlit/secrets.toml
 .DS_Store
