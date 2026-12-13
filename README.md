@@ -7,6 +7,9 @@ Upload your resume, paste a job description, and get:
 - **Best-fit roles** for your resume and **best-fit companies** by hiring pattern.
 - **A plan for your target company** (e.g. Amazon, TCS, Razorpay): what they screen for, what you lack, what to do.
 - **A progress tracker** - edit your resume, run again, and see the score change and new skills detected.
+- **Live suggestions** while you type: detected skills, a quick match score and what to add, before you press Analyze.
+- **Works on phones**: a single-column layout with swipeable tabs.
+- **Keeps your text after a refresh**: saved in your own browser (localStorage), never on a server. *Clear all* erases it.
 - A downloadable Markdown report.
 
 100% offline: no API keys, nothing leaves your computer.
@@ -49,7 +52,7 @@ pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Your browser opens at <http://localhost:8501>. Click **Load sample data** in the sidebar for a demo.
+Your browser opens at <http://localhost:8501>. Click **Load sample data** for a demo.
 
 Run the tests (optional): `pip install -r requirements-dev.txt && pytest -q`
 
@@ -99,7 +102,9 @@ To keep the app private to your own computer while developing, run
 ## Project layout
 
 ```
-app.py                  Streamlit UI (tabs, history tracker)
+app.py                  Streamlit UI (live suggestions, tabs, history tracker)
+storage.py              Browser-storage bridge so text survives a refresh
+storage_frontend/       Tiny HTML component used by storage.py
 ui.py                   Green palette, CSS, Plotly charts
 sample_data.py          Demo resume + job description
 matcher/

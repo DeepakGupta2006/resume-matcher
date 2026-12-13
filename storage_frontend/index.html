@@ -1,0 +1,43 @@
+<!doctype html>
+<html><head><meta charset="utf-8"></head>
+<body style="margin:0">
+<script>
+// Minimal Streamlit component: reads/writes this browser's localStorage so inputs survive a refresh.
+// Nothing is sent to any server; the data stays in the visitor's own browser.
+var KEY = "resume_matcher_pro_v1";
+var sent = false;
+
+function post(type, extra) {
+  window.parent.postMessage(Object.assign({isStreamlitMessage: true, type: type}, extra || {}), "*");
+}
+
+function onRender(event) {
+  if (!event.data || event.data.type !== "streamlit:render") return;
+  var args = event.data.args || {};
+  var loaded = null;
+  try {
+    var raw = window.localStorage.getItem(KEY);
+    loaded = raw ? JSON.parse(raw) : null;
+  } catch (e) { loaded = null; }
+
+  // 1) report what was stored, exactly once per page load (before we write anything)
+  if (!sent) {
+    sent = true;
+    post("streamlit:setComponentValue", {value: {loaded: loaded}, dataType: "json"});
+  }
+  // 2) then apply write / clear requests from the app
+  try {
+    if (args.clear) {
+      window.localStorage.removeItem(KEY);
+    } else if (args.save) {
+      window.localStorage.setItem(KEY, JSON.stringify(args.save));
+    }
+  } catch (e) { /* storage blocked or full: ignore */ }
+  post("streamlit:setFrameHeight", {height: 0});
+}
+
+window.addEventListener("message", onRender);
+post("streamlit:componentReady", {apiVersion: 1});
+post("streamlit:setFrameHeight", {height: 0});
+</script>
+</body></html>

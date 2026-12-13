@@ -1,4 +1,4 @@
-"""Resume Matcher Pro - Streamlit app.
+"""Resume Matcher Pro - Streamlit app (mobile friendly, keeps your text after refresh).
 
 Run:  streamlit run app.py
 """
@@ -7,50 +7,65 @@ from __future__ import annotations
 import streamlit as st
 
 import ui
-from matcher import analyze, compare_runs, extract_text_from_file
+from matcher import analyze, compare_runs, extract_text_from_file, quick_preview
 from matcher.companies import COMPANIES
 from matcher.report import build_report
 from matcher.skills import category_of
 from sample_data import SAMPLE_JD, SAMPLE_RESUME
+from storage import browser_storage
 
-st.set_page_config(page_title="Resume Matcher Pro", page_icon="🌿", layout="wide")
+st.set_page_config(page_title="Resume Matcher Pro", page_icon="🌿", layout="wide", initial_sidebar_state="auto")
 st.markdown(ui.CSS, unsafe_allow_html=True)
 
-ss = st.session_state
-ss.setdefault("resume_text", "")
-ss.setdefault("jd_text", "")
-ss.setdefault("history", [])
-ss.setdefault("result", None)
-ss.setdefault("compare", None)
-ss.setdefault("ctx", {})
+COMPANY_OPTIONS = ["(none)"] + sorted(COMPANIES) + ["Other (type below)"]
+MIN_CHARS = 50
 
-# ------------------------------------------------------------------ sidebar
-with st.sidebar:
-    st.markdown("### 🌿 Resume Matcher Pro")
-    st.caption("Score, close the gaps, land the role.")
-    if st.button("Load sample data", width="stretch"):
-        ss.resume_text, ss.jd_text = SAMPLE_RESUME, SAMPLE_JD
-        st.rerun()
-    if st.button("Clear everything", width="stretch"):
-        for k in ("resume_text", "jd_text", "result", "compare"):
-            ss[k] = "" if k.endswith("text") else None
-        ss.history = []
-        st.rerun()
-    st.markdown("---")
-    st.markdown("**Progress tracker**")
-    tracker = st.empty()
-    st.markdown("---")
-    st.caption("Scores are estimates from keyword and structure analysis. They do not guarantee interviews or offers.")
+ss = st.session_state
+for k, v in {"resume_text": "", "jd_text": "", "target_role": "", "company_pick": "(none)", "other_company": "",
+             "history": [], "result": None, "compare": None, "ctx": {}, "restored": False,
+             "clear_pending": False, "auto_run": False}.items():
+    ss.setdefault(k, v)
+
+# ------------------------------------------------------------------ keep inputs across page refresh
+# The bridge must render before any input widget so restored values can be assigned to them.
+payload = None
+if ss.restored and not ss.clear_pending:
+    payload = {"resume": ss.resume_text, "jd": ss.jd_text, "role": ss.target_role, "company": ss.company_pick,
+               "other": ss.other_company, "history": ss.history[-10:]}
+stored = browser_storage(save=payload, clear=ss.clear_pending)
+ss.clear_pending = False
+
+if stored is not None and not ss.restored:
+    ss.restored = True
+    data = (stored or {}).get("loaded") or {}
+    if data and not (ss.resume_text or ss.jd_text):
+        ss.resume_text = data.get("resume", "")
+        ss.jd_text = data.get("jd", "")
+        ss.target_role = data.get("role", "")
+        ss.company_pick = data.get("company", "(none)") if data.get("company") in COMPANY_OPTIONS else "(none)"
+        ss.other_company = data.get("other", "")
+        ss.history = data.get("history", [])
+        ss.auto_run = len(ss.resume_text.strip()) >= MIN_CHARS and len(ss.jd_text.strip()) >= MIN_CHARS
+
 
 def render_tracker() -> None:
     with tracker.container():
         if ss.history:
             for i, h in enumerate(ss.history, 1):
-                st.markdown(f"Run {i}: **{h['overall']:.0f}%**" + (f"  ·  {h['company']}" if h["company"] else ""))
+                st.markdown(f"Run {i}: **{h['overall']:.0f}%**" + (f"  ·  {h['company']}" if h.get("company") else ""))
         else:
             st.caption("Each analysis is saved here. Edit your resume, run again, and see what improved.")
 
 
+# ------------------------------------------------------------------ sidebar
+with st.sidebar:
+    st.markdown("### 🌿 Resume Matcher Pro")
+    st.caption("Score, close the gaps, land the role.")
+    st.markdown("---")
+    st.markdown("**Progress tracker**")
+    tracker = st.empty()
+    st.markdown("---")
+    st.caption("Scores are estimates from keyword and structure analysis. They do not guarantee interviews or offers.")
 render_tracker()
 
 # ------------------------------------------------------------------ hero
@@ -60,6 +75,16 @@ st.markdown(
     <p>Get an accurate score, the exact changes to make, the roles you fit best, and a plan for the company you are aiming at.</p></div>""",
     unsafe_allow_html=True,
 )
+
+with st.container(horizontal=True):
+    if st.button("Load sample data", key="btn_sample"):
+        ss.resume_text, ss.jd_text, ss.target_role = SAMPLE_RESUME, SAMPLE_JD, ""
+        st.rerun()
+    if st.button("Clear all", key="btn_clear"):
+        ss.resume_text, ss.jd_text, ss.target_role, ss.other_company = "", "", "", ""
+        ss.company_pick, ss.history, ss.result, ss.compare, ss.clear_pending = "(none)", [], None, None, True
+        st.rerun()
+st.caption("🔒 Your text is saved only in this browser so a refresh does not lose it. “Clear all” erases it.")
 
 # ------------------------------------------------------------------ inputs
 c1, c2 = st.columns(2, gap="large")
@@ -72,32 +97,74 @@ with c1:
             ss.last_upload = up.file_id
         except Exception as e:  # corrupted / scanned file
             st.error(f"Could not read that file ({e}). Paste the text instead.")
-    st.text_area("Resume text (extracted from your file, or paste here)", height=260, key="resume_text")
+    st.text_area("Resume text (extracted from your file, or paste here)", height=240, key="resume_text")
 with c2:
     st.markdown("#### 2 · The job you want")
-    st.text_area("Paste the full job description", height=260, key="jd_text")
+    st.text_area("Paste the full job description", height=240, key="jd_text")
     t1, t2 = st.columns(2)
-    target_role = t1.text_input("Target role (optional)", placeholder="e.g. Backend Engineer")
-    company_pick = t2.selectbox("Target company", ["(none)"] + sorted(COMPANIES) + ["Other (type below)"])
-    other_company = st.text_input("Other company name", placeholder="Any company not in the list") if company_pick == "Other (type below)" else ""
-    target_company = other_company if company_pick == "Other (type below)" else ("" if company_pick == "(none)" else company_pick)
+    t1.text_input("Target role (optional)", placeholder="e.g. Backend Engineer", key="target_role")
+    t2.selectbox("Target company", COMPANY_OPTIONS, key="company_pick")
+    if ss.company_pick == "Other (type below)":
+        st.text_input("Other company name", placeholder="Any company not in the list", key="other_company")
+target_role = ss.target_role
+target_company = ss.other_company if ss.company_pick == "Other (type below)" else ("" if ss.company_pick == "(none)" else ss.company_pick)
 
+# ------------------------------------------------------------------ live suggestions (before pressing Analyze)
+
+
+@st.cache_data(show_spinner=False, max_entries=64)
+def cached_preview(resume: str, jd: str, role: str) -> dict:
+    return quick_preview(resume, jd, role)
+
+
+def render_preview() -> None:
+    p = cached_preview(ss.resume_text, ss.jd_text, target_role)
+    has_r, has_j = bool(ss.resume_text.strip()), bool(ss.jd_text.strip())
+    if not (has_r or has_j):
+        st.markdown("<div class='card'><h4>💡 Live suggestions</h4><span class='small'>Paste your resume and the job description. Suggestions appear here as soon as you click outside a box (or press Ctrl+Enter), before you press Analyze.</span></div>", unsafe_allow_html=True)
+        return
+    if has_j and not has_r:
+        title = f"<b>Job title detected:</b> {ui.esc(p['title'])}<br>" if p["title"] else ""
+        st.markdown(f"<div class='card'><h4>💡 What this job asks for</h4>{title}{ui.chips(p['jd_skills'][:14], 'pref')}<p class='small' style='margin-top:8px'>Add your resume to see how well you match.</p></div>", unsafe_allow_html=True)
+        return
+    if has_r and not has_j:
+        st.markdown(f"<div class='card'><h4>💡 Skills found in your resume ({len(p['resume_skills'])})</h4>{ui.chips(p['resume_skills'][:20], 'ok')}<p class='small' style='margin-top:8px'>Paste the job description to see what is missing.</p></div>", unsafe_allow_html=True)
+        return
+    o = p["overall"] or 0
+    tips = "".join(f"<div class='step'><div class='n'>{i}</div><div>{ui.esc(t)}</div></div>" for i, t in enumerate(p["tips"], 1))
+    st.markdown(
+        f"<div class='card'><h4>💡 Live suggestions · quick match <span style='color:{ui.score_color(o)}'>{o:.0f}%</span></h4>"
+        f"{ui.bar('Quick match', o)}"
+        f"<b>Add before you apply:</b> {ui.chips(p['missing_required'][:8], 'miss') if p['missing_required'] else '<span class=small>nothing required is missing 🎉</span>'}<br>"
+        f"<b>Already matching:</b> {ui.chips(p['matched'][:10], 'ok')}"
+        f"<div style='margin-top:10px'>{tips}</div>"
+        f"<p class='small'>Press <b>Analyze my match</b> for the full change plan, roles and companies.</p></div>",
+        unsafe_allow_html=True)
+
+
+render_preview()
+
+# ------------------------------------------------------------------ analyze
 go = st.button("Analyze my match", type="primary", width="stretch")
+auto = ss.auto_run
+ss.auto_run = False
 
-if go:
-    if len(ss.resume_text.strip()) < 50 or len(ss.jd_text.strip()) < 50:
-        st.error("Please add your resume and a job description (at least a few lines each).")
+if go or auto:
+    if len(ss.resume_text.strip()) < MIN_CHARS or len(ss.jd_text.strip()) < MIN_CHARS:
+        if go:
+            st.error("Please add your resume and a job description (at least a few lines each).")
     else:
         with st.spinner("Analyzing..."):
             res = analyze(ss.resume_text, ss.jd_text, target_role, target_company)
-        ss.compare = compare_runs(ss.history[-1], res) if ss.history else None
-        ss.history.append({"overall": res.overall, "skills": list(res.resume_skills), "company": target_company})
+        if go:  # a refresh-restore re-runs the analysis silently without adding a history entry
+            ss.compare = compare_runs(ss.history[-1], res) if ss.history else None
+            ss.history.append({"overall": res.overall, "skills": list(res.resume_skills), "company": target_company})
         ss.result, ss.ctx = res, {"company": target_company, "role": target_role}
         render_tracker()
 
 r = ss.result
 if r is None:
-    st.info("Add your resume and a job description, then press **Analyze my match**. Use *Load sample data* in the sidebar to see a demo.")
+    st.markdown("<div class='verdict'>Add your resume and a job description, then press <b>Analyze my match</b>. Tap <i>Load sample data</i> to see a demo.</div>", unsafe_allow_html=True)
     st.stop()
 
 # ------------------------------------------------------------------ results

@@ -37,3 +37,14 @@ def test_validation_message():
     at = _app().run()
     _analyze(at).click().run()
     assert at.error
+
+
+def test_live_preview_and_clear_all():
+    at = _app().run()
+    at.text_area(key="resume_text").set_value(SAMPLE_RESUME)
+    at.text_area(key="jd_text").set_value(SAMPLE_JD).run()
+    assert not at.exception
+    assert any("Live suggestions" in m.value for m in at.markdown)        # shown before pressing Analyze
+    assert at.session_state["result"] is None
+    next(b for b in at.button if b.label == "Clear all").click().run()
+    assert at.session_state["resume_text"] == "" and at.session_state["clear_pending"] is False

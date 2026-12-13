@@ -535,3 +535,36 @@ def compare_runs(prev: dict, new: Result) -> dict:
     ps = set(prev.get("skills", []))
     ns = set(new.resume_skills)
     return {"delta": round(new.overall - prev.get("overall", 0), 1), "gained": sorted(ns - ps), "lost": sorted(ps - ns)}
+
+
+def quick_preview(resume: str, jd: str, target_role: str = "") -> dict:
+    """Cheap, instant feedback shown while the user is still typing (no simulations)."""
+    resume, jd = (resume or "").strip(), (jd or "").strip()
+    r_sk = skill_counts(resume) if resume else {}
+    out: dict = {"resume_skills": list(r_sk), "jd_skills": [], "title": "", "overall": None,
+                 "matched": [], "missing_required": [], "missing_preferred": [], "tips": []}
+    if not jd:
+        return out
+    weights, pref_only, alts = _jd_skill_weights(jd, r_sk if resume else None)
+    out["jd_skills"] = sorted(weights, key=lambda s: -weights[s])
+    out["title"] = guess_title(jd, target_role)
+    if not resume:
+        return out
+    sections = _split_sections(resume)
+    overall, comps, d = _core_score(resume, jd, target_role, sections)
+    out["overall"] = overall
+    out["matched"] = sorted([s for s in weights if s in r_sk], key=lambda s: -weights[s])
+    out["missing_required"] = sorted([s for s in weights if s not in r_sk and s not in pref_only], key=lambda s: -weights[s])
+    out["missing_preferred"] = sorted([s for s in weights if s not in r_sk and s in pref_only], key=lambda s: -weights[s])
+    tips = []
+    if out["missing_required"]:
+        tips.append("Add these to your Skills section and a project bullet if you really have them: " + ", ".join(out["missing_required"][:4]) + ".")
+    if comps.get("title") is not None and comps["title"] < 60 and d["title"]:
+        tips.append(f"Put the job title \"{d['title']}\" in your headline or summary.")
+    if d["req_y"] and d["res_y"] < d["req_y"]:
+        tips.append(f"The job asks ~{d['req_y']:g} years; your resume shows ~{d['res_y']:g}. Add dates for internships and projects.")
+    bad = [c for c in d["checks"] if not c.ok]
+    if bad:
+        tips.append(bad[0].tip)
+    out["tips"] = tips[:3]
+    return out

@@ -75,3 +75,15 @@ def test_txt_and_docx_reading():
     class D(io.BytesIO):
         name = "r.docx"
     assert "Python developer" in extract_text_from_file(D(b.getvalue()))
+
+
+def test_quick_preview_stages():
+    from matcher import quick_preview
+    only_jd = quick_preview("", SAMPLE_JD)
+    assert only_jd["jd_skills"] and only_jd["overall"] is None and only_jd["title"] == "Backend Engineer"
+    only_resume = quick_preview(SAMPLE_RESUME, "")
+    assert "Python" in only_resume["resume_skills"] and only_resume["overall"] is None
+    both = quick_preview(SAMPLE_RESUME, SAMPLE_JD)
+    full = analyze(SAMPLE_RESUME, SAMPLE_JD)
+    assert both["overall"] == full.overall  # preview and full analysis agree
+    assert "AWS" in both["missing_required"] and both["tips"]

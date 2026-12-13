@@ -86,6 +86,38 @@ section[data-testid="stSidebar"] {{ background: linear-gradient(180deg, {FOREST}
 section[data-testid="stSidebar"] * {{ color:#E6F5EC !important; }}
 section[data-testid="stSidebar"] .stButton > button {{ background:#ffffff14; border:1px solid #ffffff40; color:#fff !important; }}
 details {{ border:1px solid #D5E6DA !important; border-radius:14px !important; background:#fff; }}
+
+/* invisible bridge that keeps your text after a refresh */
+div[data-testid="stElementContainer"]:has(iframe[height="0"]) {{ display:none; }}
+.stCustomComponentV1 {{ display:none; }}
+
+/* ---------- tablets & phones ---------- */
+@media (max-width: 900px) {{
+  .block-container {{ padding-left: 1.1rem; padding-right: 1.1rem; }}
+  .hero {{ padding: 26px 24px; }}
+  .hero h1 {{ font-size: 2rem; }}
+}}
+@media (max-width: 640px) {{
+  .block-container {{ padding: 2.6rem .75rem 2rem .75rem; }}
+  .hero {{ padding: 20px 18px; border-radius: 18px; margin-bottom: 14px; }}
+  .hero h1 {{ font-size: 1.55rem; line-height: 1.2; }}
+  .hero p {{ font-size: .93rem; }}
+  .hero:after {{ width: 150px; height: 150px; right: -50px; top: -50px; }}
+  .card {{ padding: 14px 15px; border-radius: 15px; }}
+  .big {{ font-size: 2.6rem; }}
+  h4 {{ font-size: 1.05rem !important; }}
+  .chip {{ font-size: .8rem; padding: 4px 10px; margin: 2px 4px 2px 0; }}
+  .verdict {{ font-size: .93rem; padding: 12px 14px; }}
+  /* 16px inputs stop iOS Safari from zooming in when you tap a box */
+  .stTextArea textarea, .stTextInput input, .stSelectbox div[data-baseweb="select"] {{ font-size: 16px !important; }}
+  /* tabs: one swipeable row */
+  .stTabs [data-baseweb="tab-list"] {{ overflow-x: auto; flex-wrap: nowrap; padding: 4px; scrollbar-width: none; }}
+  .stTabs [data-baseweb="tab-list"]::-webkit-scrollbar {{ display: none; }}
+  .stTabs [data-baseweb="tab"] {{ padding: 7px 12px; font-size: .86rem; white-space: nowrap; flex: 0 0 auto; }}
+  .stButton > button, .stDownloadButton > button {{ min-height: 46px; }}
+  .step {{ gap: 9px; }}
+  .bar-row .lbl {{ font-size: .84rem; }}
+}}
 </style>
 """
 
@@ -124,7 +156,7 @@ def gauge(value: float, projected: float | None = None) -> go.Figure:
             "steps": [{"range": [0, 45], "color": "#FBE3DE"}, {"range": [45, 65], "color": "#FBF0D0"}, {"range": [65, 100], "color": MINT}],
             **({"threshold": {"line": {"color": FOREST, "width": 4}, "thickness": 0.8, "value": projected}} if projected and projected > value + 0.5 else {}),
         }))
-    fig.update_layout(height=250, margin=dict(l=20, r=20, t=20, b=0), paper_bgcolor="rgba(0,0,0,0)", font={"family": "DM Sans"})
+    fig.update_layout(height=230, margin=dict(l=20, r=20, t=20, b=0), paper_bgcolor="rgba(0,0,0,0)", font={"family": "DM Sans"})
     return fig
 
 
@@ -144,5 +176,5 @@ def hbar(labels: list[str], values: list[float]) -> go.Figure:
                            marker=dict(color=[score_color(v) for v in values[::-1]]),
                            text=[f"{v:.0f}%" for v in values[::-1]], textposition="outside", cliponaxis=False))
     fig.update_layout(height=max(220, 52 * len(labels)), margin=dict(l=10, r=40, t=10, b=10), paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
-                      xaxis=dict(range=[0, 115], showgrid=False, visible=False), yaxis=dict(tickfont=dict(size=13)), font={"family": "DM Sans", "color": INK})
+                      xaxis=dict(range=[0, 115], showgrid=False, visible=False), yaxis=dict(tickfont=dict(size=12), automargin=True), font={"family": "DM Sans", "color": INK})
     return fig
